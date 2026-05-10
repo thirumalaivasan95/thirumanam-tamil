@@ -1,0 +1,14 @@
+User-agent: *
+Allow: /
+Allow: /community/
+Allow: /matrimony/
+Allow: /blog/
+Allow: /success-stories/
+Disallow: /dashboard/
+Disallow: /admin/
+Disallow: /api/
+Disallow: /messages/
+Disallow: /profile/edit/
+Disallow: /settings/
+
+Sitemap: https://thirumanamtamil.com/sitemap.xml

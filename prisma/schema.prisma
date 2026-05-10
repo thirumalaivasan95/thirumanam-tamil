@@ -1,0 +1,736 @@
+// prisma/schema.prisma
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ============================================================
+// ENUMS
+// ============================================================
+
+enum Gender {
+  MALE
+  FEMALE
+}
+
+enum ProfileStatus {
+  DRAFT
+  PENDING_VERIFICATION
+  ACTIVE
+  SUSPENDED
+  DELETED
+  PREMIUM
+}
+
+enum Religion {
+  HINDU
+  CHRISTIAN
+  MUSLIM
+  JAIN
+  SIKH
+  OTHERS
+}
+
+enum Community {
+  // Tamil Communities
+  BRAHMIN_IYER
+  BRAHMIN_IYENGAR
+  MUDALIAR
+  GOUNDER_KONGU
+  NADAR
+  NAIDU
+  CHETTIAR_NATTUKOTAI
+  PILLAI
+  VELLALAR
+  THEVAR_MUKKULATHOR
+  PARAIYAR
+  VANNIYAR
+  YADAVA
+  KONAR
+  MARAVAR
+  AGAMUDAIYAR
+  KALLAR
+  SERVAI
+  SENAITHALAIVAR
+  DEVAR
+  // Telugu Communities
+  KAMMA
+  REDDY
+  KAPU
+  BRAHMIN_TELUGU
+  BALIJA
+  VELAMA
+  NAIR
+  // Kannada Communities
+  LINGAYAT
+  VOKKALIGA
+  BRAHMIN_KANNADA
+  KURUBA
+  // Kerala Communities
+  NAMBIAR
+  EZHAVA
+  NAIR_KERALA
+  SYRIAN_CHRISTIAN
+  // Others
+  INTER_CASTE
+  NO_PREFERENCE
+  OTHERS_COMMUNITY
+}
+
+enum MaritalStatus {
+  NEVER_MARRIED
+  DIVORCED
+  WIDOWED
+  SEPARATED
+  AWAITING_DIVORCE
+}
+
+enum Education {
+  SCHOOL_10TH
+  SCHOOL_12TH
+  DIPLOMA
+  BACHELOR_ARTS
+  BACHELOR_SCIENCE
+  BACHELOR_COMMERCE
+  BACHELOR_ENGINEERING
+  BACHELOR_MEDICINE
+  BACHELOR_LAW
+  BACHELOR_EDUCATION
+  MASTER_ARTS
+  MASTER_SCIENCE
+  MASTER_COMMERCE
+  MASTER_ENGINEERING
+  MASTER_BUSINESS_ADMIN
+  MASTER_MEDICINE
+  MASTER_LAW
+  DOCTORATE_PHD
+  DOCTORATE_MEDICINE
+  OTHERS_EDUCATION
+}
+
+enum Occupation {
+  GOVERNMENT_EMPLOYEE
+  PRIVATE_EMPLOYEE
+  BUSINESS_OWNER
+  SELF_EMPLOYED_PROFESSIONAL
+  DOCTOR
+  ENGINEER
+  LAWYER
+  CHARTERED_ACCOUNTANT
+  TEACHER_PROFESSOR
+  ARMY_NAVY_AIRFORCE
+  POLICE_IPS
+  IAS_IPS_IFS
+  IT_SOFTWARE
+  BANKING_FINANCE
+  NOT_WORKING
+  STUDENT
+  HOMEMAKER
+  AGRICULTURE
+  OTHERS_OCCUPATION
+}
+
+enum BodyType {
+  SLIM
+  AVERAGE
+  ATHLETIC
+  HEAVY
+}
+
+enum ComplexionType {
+  VERY_FAIR
+  FAIR
+  WHEAT
+  DARK
+  VERY_DARK
+}
+
+enum FamilyType {
+  NUCLEAR
+  JOINT
+}
+
+enum FamilyStatus {
+  LOWER_CLASS
+  LOWER_MIDDLE_CLASS
+  MIDDLE_CLASS
+  UPPER_MIDDLE_CLASS
+  UPPER_CLASS
+  RICH_WEALTHY
+}
+
+enum Diet {
+  VEGETARIAN
+  NON_VEGETARIAN
+  EGGETARIAN
+  OCCASIONALLY_NON_VEG
+  VEGAN
+  JAIN
+}
+
+enum SmokingHabit {
+  NEVER
+  SOCIALLY
+  REGULARLY
+  TRYING_TO_QUIT
+}
+
+enum DrinkingHabit {
+  NEVER
+  SOCIALLY
+  REGULARLY
+  TRYING_TO_QUIT
+}
+
+enum SubscriptionTier {
+  FREE
+  SILVER
+  GOLD
+  PLATINUM
+  DIAMOND
+}
+
+enum InterestStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+  WITHDRAWN
+}
+
+enum MessageStatus {
+  SENT
+  DELIVERED
+  READ
+}
+
+enum VerificationType {
+  GOVERNMENT_ID
+  AADHAAR
+  PAN_CARD
+  PASSPORT
+  DRIVING_LICENSE
+}
+
+enum NotificationType {
+  NEW_MATCH
+  INTEREST_RECEIVED
+  INTEREST_ACCEPTED
+  INTEREST_REJECTED
+  MESSAGE_RECEIVED
+  PROFILE_VIEW
+  SUBSCRIPTION_EXPIRY
+  PROFILE_VERIFIED
+  SYSTEM_ANNOUNCEMENT
+}
+
+enum Raasi {
+  MESHA
+  RISHABHA
+  MITHUNA
+  KATAKA
+  SIMHA
+  KANNI
+  THULAM
+  VIRUCHIGAM
+  DHANUSU
+  MAKARA
+  KUMBHA
+  MEENAM
+}
+
+enum Nakshatra {
+  ASHWINI
+  BHARANI
+  KRITHIGAI
+  ROHINI
+  MRIGASHIRSHAM
+  THIRUVADIRAI
+  PUNARPOOSAM
+  POOSAM
+  AYILYAM
+  MAGAM
+  POORAM
+  UTHIRAM
+  HASTHAM
+  CHITHIRAI
+  SWATHI
+  VISAKAM
+  ANUSHAM
+  KETTAI
+  MOOLAM
+  POORADAM
+  UTHIRADAM
+  THIRUVONAM
+  AVITTAM
+  SADHAYAM
+  POORATATHI
+  UTHIRATATHI
+  REVATHI
+}
+
+// ============================================================
+// MODELS
+// ============================================================
+
+model User {
+  id                String          @id @default(cuid())
+  email             String?         @unique
+  phoneNumber       String?         @unique
+  googleId          String?         @unique
+  isEmailVerified   Boolean         @default(false)
+  isPhoneVerified   Boolean         @default(false)
+  passwordHash      String?
+  role              String          @default("USER")  // USER, ADMIN, MODERATOR
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+  lastLoginAt       DateTime?
+  isActive          Boolean         @default(true)
+  
+  // Relations
+  profile           Profile?
+  sessions          Session[]
+  otpVerifications  OtpVerification[]
+  
+  @@map("users")
+}
+
+model Session {
+  id          String   @id @default(cuid())
+  userId      String
+  token       String   @unique
+  deviceInfo  String?
+  ipAddress   String?
+  expiresAt   DateTime
+  createdAt   DateTime @default(now())
+  
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  @@map("sessions")
+}
+
+model OtpVerification {
+  id          String   @id @default(cuid())
+  userId      String?
+  phoneNumber String
+  otp         String
+  attempts    Int      @default(0)
+  expiresAt   DateTime
+  isUsed      Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  
+  user        User?    @relation(fields: [userId], references: [id])
+  
+  @@map("otp_verifications")
+}
+
+model Profile {
+  id                  String          @id @default(cuid())
+  profileId           String          @unique  // e.g., TN-HM-2024-000001
+  userId              String          @unique
+  
+  // Basic Info
+  firstName           String
+  lastName            String
+  displayName         String
+  gender              Gender
+  dateOfBirth         DateTime
+  age                 Int             // Computed from DOB
+  timeOfBirth         String?         // HH:MM format for horoscope
+  placeOfBirth        String?         // City for horoscope
+  
+  // Physical Attributes
+  heightCm            Int?            // in centimeters
+  weightKg            Int?            // in kilograms
+  bodyType            BodyType?
+  complexion          ComplexionType?
+  physicalDisability  Boolean         @default(false)
+  disabilityDetails   String?
+  
+  // Cultural Identity
+  religion            Religion
+  community           Community
+  subCaste            String?
+  gotra               String?         // For Hindu Brahmins
+  kuladeivam          String?         // Family deity
+  nativeLanguage      String          @default("Tamil")
+  otherLanguages      String[]        @default([])
+  
+  // Marital History
+  maritalStatus       MaritalStatus   @default(NEVER_MARRIED)
+  hasChildren         Boolean         @default(false)
+  numberOfChildren    Int?
+  childrenLivingWith  Boolean?
+  
+  // Education & Career
+  education           Education
+  educationDetails    String?         // College name, specialization
+  occupation          Occupation
+  occupationDetails   String?         // Company, designation
+  annualIncomeLPA     Float?          // in Lakhs Per Annum (INR)
+  workLocation        String?
+  workLocationCoords  Json?           // {lat, lng}
+  
+  // Location
+  country             String          @default("India")
+  state               String
+  district            String
+  city                String
+  pincode             String?
+  coordinates         Json?           // {lat, lng} for map
+  showLocationOnMap   Boolean         @default(true)
+  
+  // Lifestyle
+  diet                Diet?
+  smoking             SmokingHabit    @default(NEVER)
+  drinking            DrinkingHabit   @default(NEVER)
+  interests           String[]        @default([])  // hobbies
+  
+  // Family
+  fatherName          String?
+  fatherOccupation    Occupation?
+  motherName          String?
+  motherOccupation    Occupation?
+  familyType          FamilyType?
+  familyStatus        FamilyStatus?
+  numberOfBrothers    Int?
+  brothersMarried     Int?
+  numberOfSisters     Int?
+  sistersMarried      Int?
+  familyLocation      String?
+  propertyDetails     String?
+  
+  // Horoscope
+  raasi               Raasi?
+  nakshatra           Nakshatra?
+  padam               Int?            // 1-4
+  lagnam              String?
+  dhosham             Boolean?        // Mangal/Chevvai dosham
+  dhoshamType         String?         // CHEVVAI, RAHU_KETHU, etc.
+  horoscopeNotes      String?
+  horoscopeImageUrl   String?         // Uploaded jathagam PDF/image
+  
+  // Planetary Positions (JSON for all 9 grahas)
+  planetaryPositions  Json?           // {sun: "Mesha", moon: "Rishabha", ...}
+  
+  // Partner Preferences
+  preferredAgeMin     Int?
+  preferredAgeMax     Int?
+  preferredHeightMin  Int?
+  preferredHeightMax  Int?
+  preferredReligion   Religion[]      @default([])
+  preferredCommunity  Community[]     @default([])
+  preferredMarital    MaritalStatus[] @default([NEVER_MARRIED])
+  preferredEducation  Education[]     @default([])
+  preferredOccupation Occupation[]    @default([])
+  preferredIncome     Float?          // Minimum preferred annual income
+  preferredLocation   String[]        @default([])
+  preferredDiet       Diet[]          @default([])
+  partnerExpectations String?         // Free text
+  
+  // Profile Media
+  profilePhotos       ProfilePhoto[]
+  primaryPhotoId      String?
+  
+  // Profile Status & Quality
+  status              ProfileStatus   @default(DRAFT)
+  profileCompleteness Int             @default(0)  // 0-100
+  isVerified          Boolean         @default(false)
+  isFeatured          Boolean         @default(false)
+  isPremium           Boolean         @default(false)
+  
+  // Subscription
+  subscriptionTier    SubscriptionTier @default(FREE)
+  subscriptionExpiry  DateTime?
+  
+  // Bio
+  aboutMe             String?         @db.Text
+  aboutFamily         String?         @db.Text
+  
+  // Privacy Settings
+  showPhoneToMatches  Boolean         @default(false)
+  showEmailToMatches  Boolean         @default(false)
+  profileVisibility   String          @default("ALL")  // ALL, PREMIUM, NONE
+  
+  // Engagement Metrics
+  profileViews        Int             @default(0)
+  interestsSent       Int             @default(0)
+  interestsReceived   Int             @default(0)
+  
+  // Timestamps
+  createdAt           DateTime        @default(now())
+  updatedAt           DateTime        @updatedAt
+  lastActiveAt        DateTime        @default(now())
+  
+  // Relations
+  user                User            @relation(fields: [userId], references: [id])
+  verificationDocs    VerificationDocument[]
+  interestsSentRel    Interest[]      @relation("InterestSender")
+  interestsReceivedRel Interest[]     @relation("InterestReceiver")
+  conversationsA      Conversation[]  @relation("ConversationParticipantA")
+  conversationsB      Conversation[]  @relation("ConversationParticipantB")
+  notificationsRel    Notification[]
+  shortlistedBy       Shortlist[]     @relation("ShortlistTarget")
+  shortlistedProfiles Shortlist[]     @relation("ShortlistOwner")
+  blockedProfiles     Block[]         @relation("BlockOwner")
+  blockedBy           Block[]         @relation("BlockTarget")
+  reportsMade         Report[]        @relation("ReportMaker")
+  reportsAgainst      Report[]        @relation("ReportTarget")
+  profileViewsLog     ProfileView[]   @relation("ViewedProfile")
+  profileViewsMade    ProfileView[]   @relation("ViewerProfile")
+  subscriptions       Subscription[]
+  successStory        SuccessStory?
+  
+  @@index([state, district, city])
+  @@index([community, religion])
+  @@index([status, gender])
+  @@index([raasi, nakshatra])
+  @@index([subscriptionTier])
+  @@index([createdAt])
+  @@map("profiles")
+}
+
+model ProfilePhoto {
+  id          String   @id @default(cuid())
+  profileId   String
+  url         String
+  publicId    String   // Cloudinary public ID
+  thumbnail   String   // Cloudinary thumbnail URL
+  width       Int
+  height      Int
+  isPrimary   Boolean  @default(false)
+  isApproved  Boolean  @default(false)
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  
+  profile     Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  
+  @@map("profile_photos")
+}
+
+model VerificationDocument {
+  id              String           @id @default(cuid())
+  profileId       String
+  type            VerificationType
+  documentUrl     String
+  publicId        String
+  isVerified      Boolean          @default(false)
+  verifiedAt      DateTime?
+  verifiedBy      String?
+  rejectionReason String?
+  createdAt       DateTime         @default(now())
+  
+  profile         Profile          @relation(fields: [profileId], references: [id])
+  
+  @@map("verification_documents")
+}
+
+model Interest {
+  id          String         @id @default(cuid())
+  senderId    String
+  receiverId  String
+  status      InterestStatus @default(PENDING)
+  message     String?        // Optional personal message
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+  respondedAt DateTime?
+  
+  sender      Profile        @relation("InterestSender", fields: [senderId], references: [id])
+  receiver    Profile        @relation("InterestReceiver", fields: [receiverId], references: [id])
+  
+  @@unique([senderId, receiverId])
+  @@index([receiverId, status])
+  @@map("interests")
+}
+
+model Conversation {
+  id            String    @id @default(cuid())
+  participantA  String
+  participantB  String
+  isActive      Boolean   @default(true)
+  createdAt     DateTime  @default(now())
+  lastMessageAt DateTime  @default(now())
+  
+  profileA      Profile   @relation("ConversationParticipantA", fields: [participantA], references: [id])
+  profileB      Profile   @relation("ConversationParticipantB", fields: [participantB], references: [id])
+  messages      Message[]
+  
+  @@unique([participantA, participantB])
+  @@map("conversations")
+}
+
+model Message {
+  id             String        @id @default(cuid())
+  conversationId String
+  senderId       String
+  content        String        @db.Text
+  status         MessageStatus @default(SENT)
+  isDeleted      Boolean       @default(false)
+  createdAt      DateTime      @default(now())
+  readAt         DateTime?
+  
+  conversation   Conversation  @relation(fields: [conversationId], references: [id])
+  
+  @@index([conversationId, createdAt])
+  @@map("messages")
+}
+
+model Notification {
+  id          String           @id @default(cuid())
+  profileId   String
+  type        NotificationType
+  title       String
+  titleTa     String?          // Tamil translation
+  body        String
+  bodyTa      String?
+  data        Json?
+  isRead      Boolean          @default(false)
+  createdAt   DateTime         @default(now())
+  
+  profile     Profile          @relation(fields: [profileId], references: [id])
+  
+  @@index([profileId, isRead])
+  @@map("notifications")
+}
+
+model Shortlist {
+  id        String   @id @default(cuid())
+  ownerId   String
+  targetId  String
+  note      String?
+  createdAt DateTime @default(now())
+  
+  owner     Profile  @relation("ShortlistOwner", fields: [ownerId], references: [id])
+  target    Profile  @relation("ShortlistTarget", fields: [targetId], references: [id])
+  
+  @@unique([ownerId, targetId])
+  @@map("shortlists")
+}
+
+model Block {
+  id        String   @id @default(cuid())
+  ownerId   String
+  targetId  String
+  reason    String?
+  createdAt DateTime @default(now())
+  
+  owner     Profile  @relation("BlockOwner", fields: [ownerId], references: [id])
+  target    Profile  @relation("BlockTarget", fields: [targetId], references: [id])
+  
+  @@unique([ownerId, targetId])
+  @@map("blocks")
+}
+
+model Report {
+  id         String   @id @default(cuid())
+  makerId    String
+  targetId   String
+  reason     String
+  details    String?  @db.Text
+  isResolved Boolean  @default(false)
+  resolution String?
+  createdAt  DateTime @default(now())
+  
+  maker      Profile  @relation("ReportMaker", fields: [makerId], references: [id])
+  target     Profile  @relation("ReportTarget", fields: [targetId], references: [id])
+  
+  @@map("reports")
+}
+
+model ProfileView {
+  id         String   @id @default(cuid())
+  viewedId   String
+  viewerId   String
+  viewedAt   DateTime @default(now())
+  
+  viewed     Profile  @relation("ViewedProfile", fields: [viewedId], references: [id])
+  viewer     Profile  @relation("ViewerProfile", fields: [viewerId], references: [id])
+  
+  @@index([viewedId, viewedAt])
+  @@map("profile_views")
+}
+
+model Subscription {
+  id            String           @id @default(cuid())
+  profileId     String
+  tier          SubscriptionTier
+  startDate     DateTime
+  endDate       DateTime
+  amount        Float
+  currency      String           @default("INR")
+  paymentId     String?
+  paymentMethod String?
+  isActive      Boolean          @default(true)
+  autoRenew     Boolean          @default(false)
+  createdAt     DateTime         @default(now())
+  
+  profile       Profile          @relation(fields: [profileId], references: [id])
+  
+  @@map("subscriptions")
+}
+
+model SuccessStory {
+  id            String   @id @default(cuid())
+  profileId     String   @unique
+  partnerName   String
+  marriageDate  DateTime
+  story         String   @db.Text
+  storyTa       String?  @db.Text  // Tamil version
+  photoUrl      String?
+  isApproved    Boolean  @default(false)
+  isFeatured    Boolean  @default(false)
+  createdAt     DateTime @default(now())
+  
+  profile       Profile  @relation(fields: [profileId], references: [id])
+  
+  @@map("success_stories")
+}
+
+model CommunityPage {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  communityId Community
+  titleEn     String
+  titleTa     String
+  descEn      String   @db.Text
+  descTa      String   @db.Text
+  metaTitle   String
+  metaDesc    String
+  ogImage     String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  @@map("community_pages")
+}
+
+model BlogPost {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  titleEn     String
+  titleTa     String?
+  contentEn   String   @db.Text
+  contentTa   String?  @db.Text
+  excerpt     String?
+  coverImage  String?
+  authorName  String
+  tags        String[] @default([])
+  isPublished Boolean  @default(false)
+  publishedAt DateTime?
+  metaTitle   String?
+  metaDesc    String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  @@map("blog_posts")
+}
+
+model SiteSettings {
+  id    String @id @default(cuid())
+  key   String @unique
+  value String @db.Text
+  
+  @@map("site_settings")
+}
